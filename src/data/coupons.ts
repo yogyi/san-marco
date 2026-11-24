@@ -5,7 +5,7 @@ export type CouponType = "percent";
 export type Coupon = {
   code: string;
   type: CouponType;
-  /** Percent only — must be between 5 and 25 */
+  /** Percent off — normal codes 5–25; special campaign codes may be higher */
   value: number;
   label: string;
   description: string;
@@ -16,12 +16,16 @@ export type Coupon = {
   /** Which markets can use this code; omit = all */
   markets?: MarketId[];
   active?: boolean;
+  /** Private campaign code that may exceed the normal 25% max */
+  special?: boolean;
 };
 
 export const MIN_COUPON_PERCENT = 5;
 export const MAX_COUPON_PERCENT = 25;
+/** Hard safety ceiling for special campaign coupons */
+export const MAX_SPECIAL_COUPON_PERCENT = 90;
 
-/** Private campaign coupons — percent only, 5%–25%. Never display codes on the website. */
+/** Private campaign coupons — never display codes on the website. */
 export const COUPONS: Coupon[] = [
   {
     code: "SANMARCO5",
@@ -63,6 +67,15 @@ export const COUPONS: Coupon[] = [
     description: "Maximum 25% off for gift-ready bags.",
     minSubtotal: 1999,
   },
+  {
+    code: "SPECIALOFF",
+    type: "percent",
+    value: 65,
+    label: "65% special",
+    description: "Private Instagram special — 65% off.",
+    minSubtotal: 999,
+    special: true,
+  },
 ];
 
 export type CouponResult =
@@ -77,8 +90,10 @@ export type CouponResult =
       error: string;
     };
 
-function clampPercent(value: number) {
-  return Math.min(MAX_COUPON_PERCENT, Math.max(MIN_COUPON_PERCENT, value));
+function clampPercent(value: number, special?: boolean) {
+  const max = special ? MAX_SPECIAL_COUPON_PERCENT : MAX_COUPON_PERCENT;
+  const min = special ? 1 : MIN_COUPON_PERCENT;
+  return Math.min(max, Math.max(min, value));
 }
 
 export function findCoupon(code: string): Coupon | undefined {
@@ -97,14 +112,21 @@ export function applyCoupon(
   }
 
   if (coupon.type !== "percent") {
-    return { ok: false, error: "Only percent coupons (5%–25%) are allowed." };
+    return { ok: false, error: "Only percent coupons are allowed." };
   }
 
-  const percent = clampPercent(coupon.value);
-  if (coupon.value < MIN_COUPON_PERCENT || coupon.value > MAX_COUPON_PERCENT) {
+  const percent = clampPercent(coupon.value, coupon.special);
+  if (!coupon.special) {
+    if (coupon.value < MIN_COUPON_PERCENT || coupon.value > MAX_COUPON_PERCENT) {
+      return {
+        ok: false,
+        error: `Coupons must be between ${MIN_COUPON_PERCENT}% and ${MAX_COUPON_PERCENT}%.`,
+      };
+    }
+  } else if (coupon.value < 1 || coupon.value > MAX_SPECIAL_COUPON_PERCENT) {
     return {
       ok: false,
-      error: `Coupons must be between ${MIN_COUPON_PERCENT}% and ${MAX_COUPON_PERCENT}%.`,
+      error: `Special coupons must be between 1% and ${MAX_SPECIAL_COUPON_PERCENT}%.`,
     };
   }
 
@@ -140,13 +162,7 @@ export function applyCoupon(
   };
 }
 
-export function listPublicCoupons(marketId: MarketId = "in") {
-  return COUPONS.filter(
-    (c) =>
-      c.active !== false &&
-      c.type === "percent" &&
-      c.value >= MIN_COUPON_PERCENT &&
-      c.value <= MAX_COUPON_PERCENT &&
-      (!c.markets || c.markets.includes(marketId))
-  );
+/** Intentionally empty on the site — codes stay Instagram / campaign only. */
+export function listPublicCoupons(_marketId: MarketId = "in") {
+  return [] as Coupon[];
 }
