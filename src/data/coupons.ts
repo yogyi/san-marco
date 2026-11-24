@@ -70,9 +70,9 @@ export const COUPONS: Coupon[] = [
   {
     code: "SPECIALOFF",
     type: "percent",
-    value: 65,
-    label: "65% special",
-    description: "Private Instagram special — 65% off.",
+    value: 45,
+    label: "45% special",
+    description: "Private Instagram special — 45% off.",
     minSubtotal: 999,
     special: true,
   },
