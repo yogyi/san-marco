@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import type { Product } from "@/data/products";
-import { VARIANTS } from "@/data/products";
+import { productListPrice } from "@/data/products";
 import { overseasUnitPrice } from "@/data/markets";
-import { cn } from "@/lib/utils";
+import { cn, formatINR } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 import { useCart } from "@/store/cart";
 import { useActiveMarket } from "@/store/market";
@@ -15,15 +15,19 @@ const stageByCollection: Record<Product["collection"], string> = {
   Venice: "from-[#e8f0ef] via-[#f4f7f6] to-[#dde8e6]",
   Alberta: "from-[#f3ebe4] via-[#faf6f1] to-[#eadfd4]",
   Tiffany: "from-[#eee8e1] via-[#f7f3ed] to-[#e4ddd4]",
+  Plain: "from-[#f2ebe6] via-[#faf6f1] to-[#e8dfd6]",
+  Print: "from-[#efe6e1] via-[#f8f3ee] to-[#e6dcd4]",
+  Baby: "from-[#f5efe8] via-[#fbf8f4] to-[#ebe3da]",
 };
 
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const addItem = useCart((s) => s.addItem);
   const market = useActiveMarket();
   const isIndia = market.id === "in";
-  const starter = VARIANTS[0];
-  const fromPrice = isIndia ? starter.price : overseasUnitPrice(market, "one", "single");
+  const list = productListPrice(product);
+  const fromPrice = isIndia ? list.price : overseasUnitPrice(market, "one", "single");
   const stage = stageByCollection[product.collection] ?? stageByCollection.Tiffany;
+  const isBlanket = Boolean(product.offer);
 
   return (
     <motion.article
@@ -43,12 +47,10 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
               stage
             )}
           >
-            {/* soft vignette */}
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_42%,rgba(42,28,31,0.06)_100%)]"
             />
-            {/* corner gold ticks */}
             <span aria-hidden className="absolute left-3 top-3 h-3 w-3 border-l border-t border-gold/45" />
             <span aria-hidden className="absolute right-3 top-3 h-3 w-3 border-r border-t border-gold/45" />
             <span aria-hidden className="absolute bottom-3 left-3 h-3 w-3 border-b border-l border-gold/45" />
@@ -70,14 +72,30 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           <button
             className="bg-burgundy py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-burgundy-deep"
             onClick={() => {
-              if (isIndia) {
+              if (isIndia && product.offer) {
+                const o = product.offer;
                 addItem({
                   productId: product.id,
                   slug: product.slug,
                   name: product.name,
                   image: product.image,
-                  variantId: starter.id,
-                  variantLabel: starter.label,
+                  variantId: o.id,
+                  variantLabel: o.label,
+                  price: o.price,
+                  mrp: o.mrp,
+                  currency: "INR",
+                  marketId: "in",
+                  inrCapture: o.price,
+                });
+              } else if (isIndia) {
+                const starter = productListPrice(product);
+                addItem({
+                  productId: product.id,
+                  slug: product.slug,
+                  name: product.name,
+                  image: product.image,
+                  variantId: "double-set",
+                  variantLabel: "Double Bed Set",
                   price: starter.price,
                   mrp: starter.mrp,
                   currency: "INR",
@@ -103,6 +121,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
       <div className="mt-3.5 space-y-1 text-center md:text-left">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-deep">
           {product.collection}
+          {isBlanket && product.offer ? ` · ${product.offer.weight}` : ""}
         </p>
         <Link href={`/product/${product.slug}`}>
           <h3 className="text-[15px] font-semibold leading-snug text-ink hover:text-burgundy">
@@ -112,11 +131,13 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         <p className="text-xs font-medium text-muted">{product.tagline}</p>
         <div className="flex items-center justify-center gap-2 pt-1 md:justify-start">
           <span className="text-sm font-bold text-ink">
-            {isIndia ? formatMoney(fromPrice, market) : `From ${formatMoney(fromPrice, market)}`}
+            {isBlanket || isIndia
+              ? formatINR(list.price)
+              : `From ${formatMoney(fromPrice, market)}`}
           </span>
-          {isIndia ? (
+          {isBlanket || isIndia ? (
             <span className="text-xs font-medium text-muted line-through">
-              {formatMoney(starter.mrp, market)}
+              {formatINR(list.mrp)}
             </span>
           ) : null}
         </div>

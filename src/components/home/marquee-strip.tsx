@@ -1,12 +1,12 @@
 const items = [
   "Made in India",
+  "Plain · Print · Baby Blankets",
+  "GST Included · Delivery Extra",
+  "Venice · Alberta · Tiffany",
   "Soft Microfibre Loft",
   "Gift-Ready Carry Bag",
-  "Venice · Alberta · Tiffany",
-  "Free Shipping above ₹1,999",
   "Festive Comfort Collection",
   "Everyday Luxury",
-  "Reversible Designs",
 ];
 
 function MarqueeTrack() {

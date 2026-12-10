@@ -10,6 +10,7 @@ import { products } from "@/data/products";
 
 export default function HomePage() {
   const mostLoved = products.filter((p) => p.featured || p.bestseller).slice(0, 4);
+  const blankets = products.filter((p) => Boolean(p.offer)).slice(0, 4);
   const alberta = products.filter((p) => p.collection === "Alberta").slice(0, 4);
   const tiffany = products.filter((p) => p.collection === "Tiffany").slice(0, 4);
 
@@ -20,6 +21,14 @@ export default function HomePage() {
       <Hero />
 
       <MarqueeStrip />
+
+      <ProductRail
+        title="Blankets"
+        eyebrow="New · GST included"
+        subtitle="Double, single and baby — Tarun price list, delivery charged extra."
+        products={blankets}
+        viewAllHref="/shop?collection=plain"
+      />
 
       <ProductRail
         title="Most Loved"

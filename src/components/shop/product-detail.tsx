@@ -11,7 +11,7 @@ import {
   Truck,
 } from "lucide-react";
 import type { Product, VariantId } from "@/data/products";
-import { BRAND, VARIANTS, getVariant } from "@/data/products";
+import { BRAND, getVariant, productVariants } from "@/data/products";
 import {
   overseasInrCapture,
   overseasPackLabel,
@@ -24,14 +24,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/store/cart";
 import { useActiveMarket } from "@/store/market";
-import { cn } from "@/lib/utils";
+import { cn, formatINR } from "@/lib/utils";
 import { formatMoney } from "@/lib/money";
 
 export function ProductDetail({ product }: { product: Product }) {
   const market = useActiveMarket();
   const isIndia = market.id === "in";
+  const isBlanket = Boolean(product.offer);
+  const variants = productVariants(product);
 
-  const [variantId, setVariantId] = useState<VariantId>("double-set");
+  const [variantId, setVariantId] = useState<VariantId>(
+    product.offer?.id ?? "double-set"
+  );
   const [pack, setPack] = useState<OverseasPackId>("one");
   const [size, setSize] = useState<OverseasSizeId>("double");
   const [activeImage, setActiveImage] = useState(product.gallery[0] ?? product.image);
@@ -40,38 +44,52 @@ export function ProductDetail({ product }: { product: Product }) {
   const addItem = useCart((s) => s.addItem);
   const openCart = useCart((s) => s.openCart);
 
-  const indiaVariant = useMemo(() => getVariant(variantId), [variantId]);
+  const indiaVariant = useMemo(() => {
+    if (product.offer) return product.offer;
+    return getVariant(variantId);
+  }, [product.offer, variantId]);
   const overseasPrice = useMemo(
     () => overseasUnitPrice(market, pack, size),
     [market, pack, size]
   );
 
-  const price = isIndia ? indiaVariant.price : overseasPrice;
-  const mrp = isIndia ? indiaVariant.mrp : 0;
-  const saveAmt = isIndia ? mrp - price : 0;
-  const savePct = isIndia && mrp ? Math.round((saveAmt / mrp) * 100) : 0;
+  // Blankets always use Tarun INR price list (GST incl.); overseas sees INR + WhatsApp note
+  const price = isBlanket || isIndia ? indiaVariant.price : overseasPrice;
+  const mrp = isBlanket || isIndia ? indiaVariant.mrp : 0;
+  const saveAmt = mrp > 0 ? mrp - price : 0;
+  const savePct = mrp ? Math.round((saveAmt / mrp) * 100) : 0;
 
-  const variantLabel = isIndia
-    ? indiaVariant.label
-    : `${overseasPackLabel(pack)} · ${overseasSizeLabel(size)}`;
-  const cartVariantId = isIndia ? indiaVariant.id : overseasVariantKey(pack, size);
-  const inrCapture = isIndia
-    ? indiaVariant.price
-    : overseasInrCapture(market, pack, size, 1);
+  const variantLabel =
+    isBlanket || isIndia
+      ? indiaVariant.label
+      : `${overseasPackLabel(pack)} · ${overseasSizeLabel(size)}`;
+  const cartVariantId =
+    isBlanket || isIndia ? indiaVariant.id : overseasVariantKey(pack, size);
+  const inrCapture =
+    isBlanket || isIndia
+      ? indiaVariant.price
+      : overseasInrCapture(market, pack, size, 1);
 
-  const trustItems = isIndia
+  const trustItems = isBlanket
     ? [
-        { icon: Truck, label: "Free delivery on every order" },
-        { icon: Gift, label: "Gift-ready carry bag" },
+        { icon: Truck, label: "Delivery extra at checkout" },
+        { icon: Gift, label: "GST included in price" },
         { icon: ShieldCheck, label: "Secure checkout" },
         { icon: Sparkles, label: "Made in India" },
       ]
-    : [
-        { icon: Truck, label: market.shippingLine },
-        { icon: Gift, label: "Gift-ready packing" },
-        { icon: ShieldCheck, label: "Prepaid international" },
-        { icon: Sparkles, label: "Made in India" },
-      ];
+    : isIndia
+      ? [
+          { icon: Truck, label: "Free delivery on every order" },
+          { icon: Gift, label: "Gift-ready carry bag" },
+          { icon: ShieldCheck, label: "Secure checkout" },
+          { icon: Sparkles, label: "Made in India" },
+        ]
+      : [
+          { icon: Truck, label: market.shippingLine },
+          { icon: Gift, label: "Gift-ready packing" },
+          { icon: ShieldCheck, label: "Prepaid international" },
+          { icon: Sparkles, label: "Made in India" },
+        ];
 
   const pushToBag = () => {
     addItem({
@@ -84,8 +102,8 @@ export function ProductDetail({ product }: { product: Product }) {
       price,
       mrp,
       quantity: qty,
-      currency: market.currency,
-      marketId: market.id,
+      currency: isBlanket ? "INR" : market.currency,
+      marketId: isBlanket ? "in" : market.id,
       inrCapture,
     });
   };
@@ -154,23 +172,25 @@ export function ProductDetail({ product }: { product: Product }) {
 
         <div className="mt-5 flex flex-wrap items-end gap-3">
           <span className="font-display text-4xl font-bold text-burgundy md:text-5xl">
-            {formatMoney(price, market)}
+            {isBlanket || isIndia ? formatINR(price) : formatMoney(price, market)}
           </span>
-          {isIndia ? (
+          {isBlanket || isIndia ? (
             <>
               <span className="pb-1 text-base font-semibold text-ink/45 line-through">
-                {formatMoney(mrp, market)}
+                {formatINR(mrp)}
               </span>
               <span className="mb-1 bg-gold px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-burgundy-deep">
-                Save {savePct}% · {formatMoney(saveAmt, market)} off
+                Save {savePct}% · {formatINR(saveAmt)} off
               </span>
             </>
           ) : null}
         </div>
         <p className="mt-2 text-sm font-medium text-ink/70">
-          {isIndia
-            ? "Inclusive of taxes · Festive Comfort pricing"
-            : market.shippingLine}
+          {isBlanket
+            ? product.offer?.deliveryNote ?? "Inclusive of GST · Delivery extra"
+            : isIndia
+              ? "Inclusive of taxes · Festive Comfort pricing"
+              : market.shippingLine}
         </p>
 
         <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -185,13 +205,13 @@ export function ProductDetail({ product }: { product: Product }) {
           ))}
         </div>
 
-        {isIndia ? (
+        {isBlanket || isIndia ? (
           <div className="mt-8">
             <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.2em] text-burgundy">
-              Choose your set
+              {isBlanket ? "Your piece" : "Choose your set"}
             </p>
             <div className="space-y-2.5">
-              {VARIANTS.map((v) => {
+              {variants.map((v) => {
                 const selected = variantId === v.id;
                 return (
                   <button
@@ -227,16 +247,22 @@ export function ProductDetail({ product }: { product: Product }) {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-base font-bold text-burgundy">
-                        {formatMoney(v.price, market)}
+                        {formatINR(v.price)}
                       </p>
                       <p className="text-[12px] font-semibold text-ink/40 line-through">
-                        {formatMoney(v.mrp, market)}
+                        {formatINR(v.mrp)}
                       </p>
                     </div>
                   </button>
                 );
               })}
             </div>
+            {isBlanket && !isIndia ? (
+              <p className="mt-3 text-[12px] font-medium text-ink/60">
+                Blanket pricing is in INR (GST included). For international delivery, WhatsApp us
+                after adding to bag.
+              </p>
+            ) : null}
           </div>
         ) : (
           <div className="mt-8 space-y-6">

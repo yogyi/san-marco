@@ -8,14 +8,19 @@ const categories = [
     image: "/products/lifestyle-set-1.jpg",
   },
   {
-    label: "Venice",
-    href: "/shop?collection=venice",
-    image: "/products/sunshine-teal-stripe.jpg",
+    label: "Plain",
+    href: "/shop?collection=plain",
+    image: "/products/love-plain-5kg.jpg",
   },
   {
-    label: "Alberta",
-    href: "/shop?collection=alberta",
-    image: "/products/grey-blossom.jpg",
+    label: "Print",
+    href: "/shop?collection=print",
+    image: "/products/pleasure-print-5kg.jpg",
+  },
+  {
+    label: "Baby",
+    href: "/shop?collection=baby",
+    image: "/products/baby-plain.jpg",
   },
   {
     label: "Tiffany",
@@ -31,11 +36,6 @@ const categories = [
     label: "Gifting",
     href: "/gifting",
     image: "/products/gift-bag.jpg",
-  },
-  {
-    label: "Our Story",
-    href: "/about",
-    image: "/brand/san-marco-logo.jpg",
   },
 ];
 

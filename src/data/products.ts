@@ -1,4 +1,4 @@
-export type VariantId = "double-set" | "double-comforter" | "single";
+export type VariantId = "double-set" | "double-comforter" | "single" | "piece";
 
 export type ProductVariant = {
   id: VariantId;
@@ -11,14 +11,21 @@ export type ProductVariant = {
   skuSuffix: string;
 };
 
+/** Fixed India SKU pricing (blankets) — GST included, delivery extra */
+export type ProductOffer = ProductVariant & {
+  weight: string;
+  bedSize: "double" | "single" | "baby";
+  deliveryNote: string;
+};
+
 export type Product = {
   id: string;
   slug: string;
   name: string;
   designCode: string;
   /** Official collections from San Marco product sheet */
-  collection: "Venice" | "Alberta" | "Tiffany";
-  category: "striped" | "floral" | "solid";
+  collection: "Venice" | "Alberta" | "Tiffany" | "Plain" | "Print" | "Baby";
+  category: "striped" | "floral" | "solid" | "plain" | "print" | "baby";
   tagline: string;
   description: string;
   colours: string;
@@ -29,6 +36,8 @@ export type Product = {
   washCare: string;
   image: string;
   gallery: string[];
+  /** When set, product sells as a single fixed-price SKU (blankets) */
+  offer?: ProductOffer;
   featured?: boolean;
   newArrival?: boolean;
   bestseller?: boolean;
@@ -87,6 +96,39 @@ const sharedFeatures = [
   "Gift-ready reusable carry bag",
   "Made in India",
 ];
+
+const blanketFeatures = [
+  "Plush Mink / Raschel finish",
+  "Dense, warm loft for Indian winters",
+  "GST included in listed price",
+  "Delivery charged extra at checkout",
+  "Sold by KARM — Made in India",
+  "2nd quality available on request",
+];
+
+function blanketOffer(opts: {
+  label: string;
+  weight: string;
+  bedSize: ProductOffer["bedSize"];
+  mrp: number;
+  price: number;
+  skuSuffix: string;
+  dimensions: string;
+}): ProductOffer {
+  return {
+    id: "piece",
+    label: opts.label,
+    shortLabel: opts.weight,
+    description: `${opts.label} · per piece`,
+    dimensions: opts.dimensions,
+    mrp: opts.mrp,
+    price: opts.price,
+    skuSuffix: opts.skuSuffix,
+    weight: opts.weight,
+    bedSize: opts.bedSize,
+    deliveryNote: "Inclusive of GST · Delivery extra",
+  };
+}
 
 export const products: Product[] = [
   {
@@ -356,6 +398,374 @@ export const products: Product[] = [
     image: "/products/denim-blue.jpg",
     gallery: ["/products/denim-blue.jpg", "/products/gift-bag.jpg"],
   },
+
+  // ——— Blankets (Tarun price list · GST incl. · delivery extra) ———
+  {
+    id: "sm-pln-love-5",
+    slug: "love-plain-5kg",
+    name: "Love Plain",
+    designCode: "LP5",
+    collection: "Plain",
+    category: "plain",
+    tagline: "Double bed · 5 kg double-ply warmth",
+    description:
+      "Our heaviest double-bed plain blanket — dense 5 kg double-ply loft for peak winter nights. Soft embossed Mink finish in rich, gift-ready colourways.",
+    colours: "Assorted plain colourways",
+    pattern: "Plain embossed geometric",
+    fabric: "Premium Mink / Raschel blanket fabric",
+    filling: "5 kg double-ply blanket (no separate fill)",
+    features: blanketFeatures,
+    washCare: "Gentle hand or machine wash cold. Mild detergent, no bleach, shade dry. Do not iron hot.",
+    image: "/products/love-plain-5kg.jpg",
+    gallery: [
+      "/products/love-plain-5kg.jpg",
+      "/products/plain-champagne.jpg",
+      "/products/plain-olive.jpg",
+      "/products/plain-orange.jpg",
+    ],
+    offer: blanketOffer({
+      label: "Double Bed · Love Plain 5 kg",
+      weight: "5 kg",
+      bedSize: "double",
+      mrp: 2999,
+      price: 1999,
+      skuSuffix: "LP-5KG",
+      dimensions: "Double bed size · 5 kg double-ply",
+    }),
+    featured: true,
+    newArrival: true,
+    bestseller: true,
+  },
+  {
+    id: "sm-prt-pleasure-5",
+    slug: "pleasure-print-5kg",
+    name: "Pleasure Print",
+    designCode: "PP5",
+    collection: "Print",
+    category: "print",
+    tagline: "Double bed · 5 kg statement print",
+    description:
+      "A bold double-bed print blanket at a full 5 kg — floral and geometric panels with a plush Mink hand-feel for festive bedrooms and winter gifting.",
+    colours: "Multi print on deep grounds",
+    pattern: "Print panel with decorative border",
+    fabric: "Premium Mink / Raschel blanket fabric",
+    filling: "5 kg print blanket (no separate fill)",
+    features: blanketFeatures,
+    washCare: "Gentle hand or machine wash cold. Mild detergent, no bleach, shade dry. Do not iron hot.",
+    image: "/products/pleasure-print-5kg.jpg",
+    gallery: [
+      "/products/pleasure-print-5kg.jpg",
+      "/products/print-grey-floral.jpg",
+      "/products/kesari-print-3-8kg.jpg",
+    ],
+    offer: blanketOffer({
+      label: "Double Bed · Pleasure Print 5 kg",
+      weight: "5 kg",
+      bedSize: "double",
+      mrp: 2999,
+      price: 1999,
+      skuSuffix: "PP-5KG",
+      dimensions: "Double bed size · 5 kg",
+    }),
+    featured: true,
+    newArrival: true,
+  },
+  {
+    id: "sm-prt-kesari-38",
+    slug: "kesari-print-3-8kg",
+    name: "Kesari Print",
+    designCode: "KP38",
+    collection: "Print",
+    category: "print",
+    tagline: "Double bed · 3.8 kg kesari print",
+    description:
+      "Warm kesari-inspired print on a plush 3.8 kg double-bed blanket — lighter than the 5 kg line, still substantial for North Indian winters.",
+    colours: "Kesari / burgundy print story",
+    pattern: "Floral-geometric print panel",
+    fabric: "Premium Mink / Raschel blanket fabric",
+    filling: "3.8 kg print blanket (no separate fill)",
+    features: blanketFeatures,
+    washCare: "Gentle hand or machine wash cold. Mild detergent, no bleach, shade dry. Do not iron hot.",
+    image: "/products/kesari-print-3-8kg.jpg",
+    gallery: ["/products/kesari-print-3-8kg.jpg", "/products/pleasure-print-5kg.jpg"],
+    offer: blanketOffer({
+      label: "Double Bed · Kesari Print 3.8 kg",
+      weight: "3.8 kg",
+      bedSize: "double",
+      mrp: 2199,
+      price: 1449,
+      skuSuffix: "KP-3.8KG",
+      dimensions: "Double bed size · 3.8 kg",
+    }),
+    featured: true,
+    bestseller: true,
+  },
+  {
+    id: "sm-pln-bindas-25",
+    slug: "bindas-plain-2-5kg",
+    name: "Bindas Plain",
+    designCode: "BP25",
+    collection: "Plain",
+    category: "plain",
+    tagline: "Double bed · 2.5 kg everyday plain",
+    description:
+      "A mid-weight 2.5 kg double-bed plain blanket — easy daily warmth with an embossed Mink texture in rich solid colourways.",
+    colours: "Assorted plain colourways",
+    pattern: "Plain embossed geometric",
+    fabric: "Premium Mink / Raschel blanket fabric",
+    filling: "2.5 kg plain blanket (no separate fill)",
+    features: blanketFeatures,
+    washCare: "Gentle hand or machine wash cold. Mild detergent, no bleach, shade dry. Do not iron hot.",
+    image: "/products/bindas-plain-2-5kg.jpg",
+    gallery: [
+      "/products/bindas-plain-2-5kg.jpg",
+      "/products/jio-plain-1-9kg.jpg",
+      "/products/plain-olive.jpg",
+    ],
+    offer: blanketOffer({
+      label: "Double Bed · Bindas Plain 2.5 kg",
+      weight: "2.5 kg",
+      bedSize: "double",
+      mrp: 1499,
+      price: 999,
+      skuSuffix: "BP-2.5KG",
+      dimensions: "Double bed size · 2.5 kg",
+    }),
+    newArrival: true,
+    bestseller: true,
+  },
+  {
+    id: "sm-prt-love-india-25",
+    slug: "love-india-2-5kg",
+    name: "Love India",
+    designCode: "LI25",
+    collection: "Print",
+    category: "print",
+    tagline: "Double bed · 2.5 kg India print",
+    description:
+      "A 2.5 kg double-bed print blanket with floral and geometric panels — festive colour for guest rooms and thoughtful gifting.",
+    colours: "Multi print on navy / cream grounds",
+    pattern: "India-inspired print panel",
+    fabric: "Premium Mink / Raschel blanket fabric",
+    filling: "2.5 kg print blanket (no separate fill)",
+    features: blanketFeatures,
+    washCare: "Gentle hand or machine wash cold. Mild detergent, no bleach, shade dry. Do not iron hot.",
+    image: "/products/love-india-2-5kg.jpg",
+    gallery: [
+      "/products/love-india-2-5kg.jpg",
+      "/products/print-grey-floral.jpg",
+      "/products/pleasure-print-5kg.jpg",
+    ],
+    offer: blanketOffer({
+      label: "Double Bed · Love India 2.5 kg",
+      weight: "2.5 kg",
+      bedSize: "double",
+      mrp: 1499,
+      price: 999,
+      skuSuffix: "LI-2.5KG",
+      dimensions: "Double bed size · 2.5 kg",
+    }),
+    featured: true,
+  },
+  {
+    id: "sm-pln-jio-19",
+    slug: "jio-plain-1-9kg",
+    name: "Jio Plain",
+    designCode: "JP19",
+    collection: "Plain",
+    category: "plain",
+    tagline: "Double bed · 1.9 kg light plain",
+    description:
+      "Light 1.9 kg double-bed plain blanket — breathable winter layer for milder nights and AC rooms, with the same embossed Mink finish.",
+    colours: "Assorted plain colourways",
+    pattern: "Plain embossed geometric",
+    fabric: "Premium Mink / Raschel blanket fabric",
+    filling: "1.9 kg plain blanket (no separate fill)",
+    features: blanketFeatures,
+    washCare: "Gentle hand or machine wash cold. Mild detergent, no bleach, shade dry. Do not iron hot.",
+    image: "/products/jio-plain-1-9kg.jpg",
+    gallery: [
+      "/products/jio-plain-1-9kg.jpg",
+      "/products/bindas-plain-2-5kg.jpg",
+      "/products/plain-orange.jpg",
+    ],
+    offer: blanketOffer({
+      label: "Double Bed · Jio Plain 1.9 kg",
+      weight: "1.9 kg",
+      bedSize: "double",
+      mrp: 1099,
+      price: 699,
+      skuSuffix: "JP-1.9KG",
+      dimensions: "Double bed size · 1.9 kg",
+    }),
+    newArrival: true,
+  },
+  {
+    id: "sm-pln-love-32",
+    slug: "love-plain-3-2kg",
+    name: "Love Plain Single",
+    designCode: "LP32",
+    collection: "Plain",
+    category: "plain",
+    tagline: "Single bed · 3.2 kg plain",
+    description:
+      "Single-bed Love Plain at 3.2 kg — substantial warmth for one sleeper, embossed Mink texture, gift-ready colourways.",
+    colours: "Assorted plain colourways",
+    pattern: "Plain embossed geometric",
+    fabric: "Premium Mink / Raschel blanket fabric",
+    filling: "3.2 kg plain blanket (no separate fill)",
+    features: blanketFeatures,
+    washCare: "Gentle hand or machine wash cold. Mild detergent, no bleach, shade dry. Do not iron hot.",
+    image: "/products/love-plain-3-2kg.jpg",
+    gallery: [
+      "/products/love-plain-3-2kg.jpg",
+      "/products/simba-plain-1-6kg.jpg",
+      "/products/plain-champagne.jpg",
+    ],
+    offer: blanketOffer({
+      label: "Single Bed · Love Plain 3.2 kg",
+      weight: "3.2 kg",
+      bedSize: "single",
+      mrp: 1999,
+      price: 1349,
+      skuSuffix: "LP-3.2KG",
+      dimensions: "Single bed size · 3.2 kg",
+    }),
+    featured: true,
+  },
+  {
+    id: "sm-pln-simba-16",
+    slug: "simba-plain-1-6kg",
+    name: "Simba Plain",
+    designCode: "SP16",
+    collection: "Plain",
+    category: "plain",
+    tagline: "Single bed · 1.6 kg light plain",
+    description:
+      "Light 1.6 kg single-bed plain blanket — everyday comfort for hostels, kids’ rooms and milder climates.",
+    colours: "Assorted plain colourways",
+    pattern: "Plain embossed geometric",
+    fabric: "Premium Mink / Raschel blanket fabric",
+    filling: "1.6 kg plain blanket (no separate fill)",
+    features: blanketFeatures,
+    washCare: "Gentle hand or machine wash cold. Mild detergent, no bleach, shade dry. Do not iron hot.",
+    image: "/products/simba-plain-1-6kg.jpg",
+    gallery: [
+      "/products/simba-plain-1-6kg.jpg",
+      "/products/love-plain-3-2kg.jpg",
+      "/products/plain-olive.jpg",
+    ],
+    offer: blanketOffer({
+      label: "Single Bed · Simba Plain 1.6 kg",
+      weight: "1.6 kg",
+      bedSize: "single",
+      mrp: 999,
+      price: 649,
+      skuSuffix: "SP-1.6KG",
+      dimensions: "Single bed size · 1.6 kg",
+    }),
+    bestseller: true,
+  },
+  {
+    id: "sm-prt-true-love-13",
+    slug: "true-love-print-1-3kg",
+    name: "True Love Print",
+    designCode: "TL13",
+    collection: "Print",
+    category: "print",
+    tagline: "Single bed · 1.3 kg romantic print",
+    description:
+      "A soft 1.3 kg single-bed print blanket with romantic floral motifs — ideal for gifting and lighter winter use.",
+    colours: "Pink / magenta floral print",
+    pattern: "Floral print panel",
+    fabric: "Premium Mink / Raschel blanket fabric",
+    filling: "1.3 kg print blanket (no separate fill)",
+    features: blanketFeatures,
+    washCare: "Gentle hand or machine wash cold. Mild detergent, no bleach, shade dry. Do not iron hot.",
+    image: "/products/true-love-print-1-3kg.jpg",
+    gallery: [
+      "/products/true-love-print-1-3kg.jpg",
+      "/products/print-palm.jpg",
+      "/products/print-chevron.jpg",
+    ],
+    offer: blanketOffer({
+      label: "Single Bed · True Love Print 1.3 kg",
+      weight: "1.3 kg",
+      bedSize: "single",
+      mrp: 799,
+      price: 499,
+      skuSuffix: "TL-1.3KG",
+      dimensions: "Single bed size · 1.3 kg",
+    }),
+    newArrival: true,
+  },
+  {
+    id: "sm-baby-plain",
+    slug: "baby-blanket-plain",
+    name: "Baby Blanket Plain",
+    designCode: "BB-PL",
+    collection: "Baby",
+    category: "baby",
+    tagline: "Soft plain baby blanket",
+    description:
+      "A soft plain baby blanket for nurseries and naming ceremonies — gentle Mink hand-feel at an approachable price. GST included; delivery extra.",
+    colours: "Assorted soft plains",
+    pattern: "Plain",
+    fabric: "Soft Mink baby blanket fabric",
+    filling: "Lightweight baby blanket",
+    features: [
+      ...blanketFeatures.slice(0, 4),
+      "Sized for cribs & prams",
+      "Made in India",
+    ],
+    washCare: "Gentle hand wash cold preferred. Mild detergent, no bleach, shade dry.",
+    image: "/products/baby-plain.jpg",
+    gallery: ["/products/baby-plain.jpg", "/products/simba-plain-1-6kg.jpg"],
+    offer: blanketOffer({
+      label: "Baby Blanket · Plain",
+      weight: "Baby",
+      bedSize: "baby",
+      mrp: 299,
+      price: 120,
+      skuSuffix: "BB-PLAIN",
+      dimensions: "Baby / crib size · plain",
+    }),
+    newArrival: true,
+    bestseller: true,
+  },
+  {
+    id: "sm-baby-print",
+    slug: "baby-blanket-print",
+    name: "Baby Blanket Print",
+    designCode: "BB-PR",
+    collection: "Baby",
+    category: "baby",
+    tagline: "Soft print baby blanket",
+    description:
+      "A cheerful print baby blanket for gifting — soft Mink finish with playful colour. GST included; delivery extra.",
+    colours: "Assorted baby prints",
+    pattern: "Print",
+    fabric: "Soft Mink baby blanket fabric",
+    filling: "Lightweight baby blanket",
+    features: [
+      ...blanketFeatures.slice(0, 4),
+      "Sized for cribs & prams",
+      "Made in India",
+    ],
+    washCare: "Gentle hand wash cold preferred. Mild detergent, no bleach, shade dry.",
+    image: "/products/baby-print.jpg",
+    gallery: ["/products/baby-print.jpg", "/products/true-love-print-1-3kg.jpg"],
+    offer: blanketOffer({
+      label: "Baby Blanket · Print",
+      weight: "Baby",
+      bedSize: "baby",
+      mrp: 399,
+      price: 139,
+      skuSuffix: "BB-PRINT",
+      dimensions: "Baby / crib size · print",
+    }),
+    newArrival: true,
+  },
 ];
 
 export function getProduct(slug: string) {
@@ -363,7 +773,21 @@ export function getProduct(slug: string) {
 }
 
 export function getVariant(id: VariantId) {
-  return VARIANTS.find((v) => v.id === id)!;
+  return VARIANTS.find((v) => v.id === id) ?? VARIANTS[0];
+}
+
+/** India list price for cards / quick-add — fixed offer or default comforter set */
+export function productListPrice(product: Product) {
+  if (product.offer) {
+    return { price: product.offer.price, mrp: product.offer.mrp, label: product.offer.shortLabel };
+  }
+  const v = VARIANTS[0];
+  return { price: v.price, mrp: v.mrp, label: v.shortLabel };
+}
+
+export function productVariants(product: Product): ProductVariant[] {
+  if (product.offer) return [product.offer];
+  return VARIANTS;
 }
 
 export function relatedProducts(product: Product, limit = 4) {

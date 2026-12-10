@@ -11,9 +11,10 @@ import { cn } from "@/lib/utils";
 
 const leftLinks = [
   { href: "/shop", label: "Shop All" },
+  { href: "/shop?collection=plain", label: "Plain" },
+  { href: "/shop?collection=print", label: "Print" },
+  { href: "/shop?collection=baby", label: "Baby" },
   { href: "/shop?collection=tiffany", label: "Tiffany" },
-  { href: "/shop?collection=venice", label: "Venice" },
-  { href: "/shop?collection=alberta", label: "Alberta" },
 ];
 
 const rightLinks = [

@@ -1,5 +1,23 @@
 export const COLLECTIONS = [
   {
+    id: "plain",
+    name: "Plain",
+    label: "Plain Blankets",
+    blurb: "Double-ply and light plain blankets — GST included, delivery extra.",
+  },
+  {
+    id: "print",
+    name: "Print",
+    label: "Print Blankets",
+    blurb: "Statement print blankets for double and single beds.",
+  },
+  {
+    id: "baby",
+    name: "Baby",
+    label: "Baby Blankets",
+    blurb: "Soft plain and print baby blankets for gifting and nurseries.",
+  },
+  {
     id: "venice",
     name: "Venice",
     label: "Venice",

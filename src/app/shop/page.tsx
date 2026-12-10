@@ -9,7 +9,8 @@ import {
 
 export const metadata = {
   title: "Shop",
-  description: "Browse San Marco Venice, Alberta and Tiffany collections.",
+  description:
+    "Browse San Marco plain, print and baby blankets plus Venice, Alberta and Tiffany comforters.",
 };
 
 type SearchParams = Promise<{ collection?: string; category?: string; sort?: string }>;
@@ -28,7 +29,11 @@ export default async function ShopPage({
         ? "alberta"
         : params.category === "solid"
           ? "tiffany"
-          : undefined;
+          : params.category === "plain" ||
+              params.category === "print" ||
+              params.category === "baby"
+            ? params.category
+            : undefined;
   const collection = normalizeCollectionParam(params.collection ?? legacy);
   const sort = params.sort ?? "featured";
 

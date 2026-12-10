@@ -3,9 +3,9 @@ import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/utils";
 
 const tiers = [
-  { label: "Double Bed Set", price: 2399, mrp: 4999, note: "Comforter + sheet + pillows" },
-  { label: "Double Comforter", price: 1499, mrp: 3999, note: "Comforter only" },
-  { label: "Single Comforter", price: 1299, mrp: 2999, note: "150 × 230 cm" },
+  { label: "Love Plain 5 kg", price: 1999, mrp: 2999, note: "Double bed blanket · GST incl." },
+  { label: "Bindas / Love India 2.5 kg", price: 999, mrp: 1499, note: "Double bed · delivery extra" },
+  { label: "Baby Plain", price: 120, mrp: 299, note: "Baby blanket · GST incl." },
 ];
 
 export function PricingBanner() {

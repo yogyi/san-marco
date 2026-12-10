@@ -5,8 +5,9 @@ import { MarketSwitcher } from "@/components/layout/market-switcher";
 
 const shopLinks = [
   { href: "/shop", label: "All Bedding" },
-  { href: "/shop?collection=venice", label: "Venice" },
-  { href: "/shop?collection=alberta", label: "Alberta" },
+  { href: "/shop?collection=plain", label: "Plain Blankets" },
+  { href: "/shop?collection=print", label: "Print Blankets" },
+  { href: "/shop?collection=baby", label: "Baby Blankets" },
   { href: "/shop?collection=tiffany", label: "Tiffany" },
   { href: "/collections/festive", label: "Festive Edit" },
   { href: "/gifting", label: "Gifting" },
